@@ -1,0 +1,19 @@
+from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from ticket_service.admin import setup_admin
+from ticket_service.database.connection import create_db, engine
+from ticket_service.routes.categories import router as categories_r
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_db()
+    yield
+
+
+app = FastAPI(title="Билеты", lifespan=lifespan)
+
+setup_admin(app, engine)
+
+
+app.include_router(categories_r)

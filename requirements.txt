@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standart]
+sqlmodel
+sqladmin
+greenlet
+pydantic[email]
+jinja2
+python-multipart
+httpx
