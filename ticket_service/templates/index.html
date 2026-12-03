@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fest-hero p-5 mb-5">
+    <h1>Последняя песня августа</h1>
+    <p>Самый душевный фестиваль этого лета</p>
+</div>
+<div class="row g-4">
+    {% for cat in categories %} 
+    <div class="col-md-4">
+        <div class="card fest-card h-100 p-4">
+            <h3>{{ cat.name }}</h3>
+            {% if cat.description %}<p class="text-muted">{{ cat.description }}</p>{% endif %}
+            <div class="mt-auto">
+            <div class="fs-3 fw-bold mb-3">{{ cat.price }} ₽</div>
+            {% if cat.available_quota > 0 %}
+            <div class="mb-3"><span class="badge badge-mint">Осталось: {{ cat.available_quota }} из {{ cat.total_quota }}</span></div>
+            <a href="/buy/{{ cat.id }}" class="btn btn-fest w-100">Купить билет</a>
+            {% else %}
+            <div class="mb-3"><span class="badge badge-coral">Распродано (Sold Out)</span></div>
+            <button class="btn btn-secondary w-100" disabled>Билетов нет</button>
+            {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+

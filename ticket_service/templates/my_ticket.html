@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Мой билет — FestPass{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+
+        <!-- Форма поиска билета по номеру -->
+        <div class="card fest-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Найти свой билет</h3>
+            <form method="get" action="/my-ticket" class="row g-2">
+                <div class="col-sm-8">
+                    <input
+                        type="number"
+                        name="ticket_id"
+                        min="1"
+                        class="form-control rounded-3"
+                        placeholder="Введите номер билета (например, 1)"
+                        value="{{ ticket.id if ticket else '' }}"
+                        required
+                    >
+                </div>
+                <div class="col-sm-4">
+                    <button type="submit" class="btn btn-fest w-100">Найти билет</button>
+                </div>
+            </form>
+        </div>
+
+        {% if message %}
+            <div class="alert alert-success rounded-4 border-0 shadow-sm">{{ message }}</div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-danger rounded-4 border-0 shadow-sm">{{ error }}</div>
+        {% endif %}
+
+        {% if ticket %}
+            <!-- Карточка электронного билета -->
+            <div class="card fest-card p-4 p-md-5 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                    <div>
+                        <div class="text-muted small">Электронный билет</div>
+                        <h2 class="fw-bold mb-0">Билет № {{ ticket.id }}</h2>
+                    </div>
+
+                    {% if ticket.status == "ACTIVE" and not ticket.is_used %}
+                        <span class="badge badge-mint fs-6">Активен</span>
+                    {% elif ticket.status == "ACTIVE" and ticket.is_used %}
+                        <span class="badge fs-6" style="background-color: #e8e4fc; color: #5b4bc4; border-radius: 8px; padding: 6px 12px;">
+                            Погашен (на фестивале)
+                        </span>
+                    {% elif ticket.status == "REFUNDED" %}
+                        <span class="badge bg-secondary-subtle text-secondary fs-6 rounded-3 px-3 py-2">Возвращён</span>
+                    {% elif ticket.status == "BLOCKED" %}
+                        <span class="badge badge-coral fs-6">Заблокирован</span>
+                    {% endif %}
+                </div>
+
+                <div class="p-4 rounded-4 mb-4" style="background-color: #f7f6fc;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Категория:</span>
+                        <span class="fw-bold">{{ ticket.category_name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Владелец:</span>
+                        <span>{{ ticket.owner_name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Email:</span>
+                        <span>{{ ticket.email }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Телефон:</span>
+                        <span>{{ ticket.phone }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Оплачено:</span>
+                        <span class="fw-bold">{{ ticket.price_paid }} ₽</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Дата оформления:</span>
+                        <span>{{ ticket.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</span>
+                    </div>
+                </div>
+
+                {% if ticket.status == "ACTIVE" and not ticket.is_used %}
+                    <hr class="my-4 opacity-25">
+
+                    <!-- Блок апгрейда категории -->
+                    <div class="mb-4">
+                        <h5 class="fw-bold mb-3">Повысить категорию билета</h5>
+                        {% if upgrade_categories %}
+                            <form method="post" action="/my-ticket/{{ ticket.id }}/upgrade" class="row g-3">
+                                <div class="col-md-7">
+                                    <select name="new_category_name" class="form-select rounded-3" required>
+                                        {% for cat in upgrade_categories %}
+                                            <option value="{{ cat.name }}">
+                                                {{ cat.name }} (доплата {{ cat.price - ticket.price_paid }} ₽)
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <select name="payment_system" class="form-select rounded-3">
+                                        <option value="СБП">СБП</option>
+                                        <option value="МИР">Карта МИР</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-fest w-100">Повысить категорию</button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <p class="text-muted mb-0">У вас уже максимальная доступная категория билета.</p>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-4 opacity-25">
+
+                    <!-- Блок возврата билета -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="text-muted small">Передумали идти? Билет можно вернуть до прохода на КПП.</span>
+                        <form
+                            method="post"
+                            action="/my-ticket/{{ ticket.id }}/refund"
+                            onsubmit="return confirm('Вы уверены, что хотите оформить возврат билета?');"
+                        >
+                            <button type="submit" class="btn btn-outline-danger rounded-3 btn-sm px-3">
+                                Оформить возврат
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
